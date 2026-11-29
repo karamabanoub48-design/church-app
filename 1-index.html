@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f5c">
+<link rel="manifest" href="manifest.json">
+<title>إدارة الكنيسة</title>
+<style>
+:root{--page:#f6f3ec;--raised:#ece7db;--ink:#26241f;--ink2:#6f6a5c;--line:#ddd5c4;--accent:#1f6f5c;--red:#a33a3a;}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--page);color:var(--ink);font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;font-size:16px;line-height:1.6;}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 64px;}
+h1{font-size:26px;font-weight:600;margin:0;}
+h2{font-size:19px;margin:0 0 8px;font-weight:600;}
+h3{font-size:18px;margin:0;}
+.muted{color:var(--ink2);font-size:14px;}
+button{font:inherit;cursor:pointer;}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;width:100%;}
+textarea{min-height:80px;}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px;}
+.top p{margin:2px 0 0;color:var(--ink2);font-size:13px;}
+.lockbtn{flex:none;min-width:44px;height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:14px;}
+.hero{width:100%;border-radius:20px;display:block;margin:0 0 16px;background:linear-gradient(180deg,#12453a,#1f6f5c);}
+.nav{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:6px;margin:10px 0 16px;background:var(--raised);border-radius:16px;position:sticky;top:0;z-index:5;}
+.navbtn{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:6px 2px;border:0;border-radius:12px;background:none;color:var(--ink2);font-size:10.5px;}
+.navbtn svg{width:20px;height:20px;}
+.navbtn[aria-current="page"]{background:var(--page);color:var(--ink);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.12);}
+.navbtn[aria-current="page"] svg{color:var(--accent);}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--raised);color:var(--ink);text-align:start;min-height:84px;}
+.tile b{font-size:26px;line-height:1.1;color:var(--accent);}
+.tile span{color:var(--ink2);font-size:13px;line-height:1.5;}
+@media(min-width:640px){.tiles{grid-template-columns:repeat(3,1fr);}}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;}
+.stats.s3{grid-template-columns:repeat(3,1fr);}
+.stats div{display:flex;flex-direction:column;gap:2px;padding:14px;background:var(--raised);border-radius:16px;}
+.stats b{font-size:26px;line-height:1.1;color:var(--accent);}
+.stats.s3 b{font-size:20px;}
+.stats span{color:var(--ink2);font-size:13px;}
+.search{position:relative;margin:8px 0 14px;}
+.search input{min-height:50px;border-radius:25px;padding:0 18px;}
+.search button{position:absolute;inset-inline-end:6px;top:5px;width:40px;height:40px;border:0;border-radius:50%;background:var(--raised);font-size:20px;}
+.list{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px;}
+.card{padding:14px;border:1px solid var(--line);border-radius:16px;background:#fff;}
+.chead{display:flex;align-items:center;gap:12px;width:100%;padding:0;border:0;background:none;color:var(--ink);text-align:start;min-height:48px;}
+.cmain{flex:1;display:flex;flex-direction:column;min-width:0;}
+.cmain strong{font-size:17px;}
+.cmain small{color:var(--ink2);font-size:13px;}
+.avatar{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#dcebe6;color:var(--accent);font-size:18px;font-weight:700;}
+.avatar.s{background:#f1e4d3;color:#8a5a1f;}
+.avatar.m{background:#e7f0d9;color:#4a6b1f;}
+.chip{flex:none;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;}
+.ok{background:#dcebe6;color:var(--accent);}
+.mid{background:#f6ecd2;color:#8a6a12;}
+.off{background:#f4dcdc;color:var(--red);}
+.none{background:var(--raised);color:var(--ink2);}
+.contact{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.phone{flex:1 1 100%;color:var(--ink2);font-size:15px;unicode-bidi:plaintext;text-align:start;}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:22px;border:0;background:var(--ink);color:#fff;font-size:15px;font-weight:700;text-decoration:none;}
+.btn.wa{background:#1f9d55;}
+.btn.b2{background:var(--raised);color:var(--ink);}
+.btn.okb{background:var(--accent);}
+.btn.del{background:#f6dcdc;color:#9b2c2c;}
+.btn.big{min-height:56px;font-size:17px;border-radius:28px;width:100%;margin-top:14px;}
+.btn.bigtap{min-height:50px;font-size:16px;}
+.btnrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center;}
+.dl{margin:12px 0 0;padding-top:6px;border-top:1px solid var(--line);}
+.dl dt{margin-top:10px;color:var(--ink2);font-size:13px;}
+.dl dd{margin:0;font-size:16px;}
+.sech{display:flex;align-items:baseline;justify-content:space-between;margin:18px 0 10px;font-size:19px;font-weight:600;}
+.sech small{color:var(--ink2);font-size:13px;font-weight:400;}
+.form{display:grid;gap:12px;padding:6px 0 24px;}
+.field{display:grid;gap:4px;font-size:14px;color:var(--ink2);}
+.fbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;}
+.check{display:flex;gap:10px;align-items:center;font-size:15px;}
+.warn{padding:10px 14px;border-radius:14px;background:#f6ecd2;color:#6b520e;font-size:14px;line-height:1.7;margin:0 0 12px;}
+.empty{padding:32px 8px;text-align:center;color:var(--ink2);}
+.monthnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+.monthnav b{font-size:18px;}
+.monthnav .btn{min-width:48px;padding:0 12px;font-size:22px;}
+.monthnav .btn:disabled{opacity:.35;}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.fbtn{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink2);font-size:14px;}
+.fbtn.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700;}
+.markbox{display:grid;gap:10px;margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:14px;}
+.markrow{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;}
+.hist{margin-top:12px;padding-top:8px;border-top:1px solid var(--line);font-size:14px;}
+.hist b{font-size:13px;color:var(--ink2);}
+.hist ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:4px;}
+.box{padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--raised);margin-bottom:14px;display:grid;gap:10px;}
+.box p{margin:0;}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.tag{padding:3px 10px;border-radius:999px;background:var(--raised);color:var(--ink2);font-size:12px;}
+.gate{max-width:380px;margin:0 auto;padding:48px 16px;display:grid;gap:14px;}
+.gate input{text-align:center;min-height:52px;border-radius:26px;font-size:18px;}
+.gate .hero{max-width:300px;margin:0 auto;}
+.err{color:var(--red);margin:0;font-size:14px;}
+.okmsg{color:var(--accent);margin:0;font-size:14px;}
+.deacpick{display:grid;gap:8px;padding:4px 0;}
+.past{opacity:.75;}
+.telink{color:var(--ink);}
+.confirm{display:inline-flex;gap:8px;align-items:center;font-size:14px;flex-wrap:wrap;}
+.addwrap{padding:4px 0 24px;}
+.footer{margin-top:24px;text-align:center;color:var(--ink2);font-size:12px;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+'use strict';
+// ===== أدوات عامة =====
+const AR='٠١٢٣٤٥٦٧٨٩';
+const num=n=>String(n).replace(/\d/g,d=>AR[+d]);
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const norm=s=>String(s||'').replace(/[ً-ٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase();
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+function monthKey(off){const[y,m]=todayStr().slice(0,7).split('-').map(Number);return new Date(Date.UTC(y,m-1+(off||0),1)).toISOString().slice(0,7);}
+function monthLabel(k){const[y,m]=k.split('-').map(Number);return MONTHS[(m-1+12)%12]+' '+num(y);}
+function weekdayAr(ds){const d=new Date(ds+'T00:00:00');return isNaN(+d)?'':DAYS[d.getDay()];}
+function fmtDate(ds){const m=String(ds||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return ds||'';return weekdayAr(ds)+' '+num(+m[3])+' '+MONTHS[+m[2]-1]+' '+num(m[1]);}
+const dayNum=s=>Math.floor(Date.parse(s+'T00:00:00')/86400000);
+const parseMoney=s=>{const d=String(s||'').replace(/[٠-٩]/g,c=>String(AR.indexOf(c))).replace(/[^\d.]/g,'');const n=parseFloat(d);return isNaN(n)?0:n;};
+const fmtMoney=n=>num(n%1===0?n:n.toFixed(2));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const telHref=p=>'tel:'+String(p||'').replace(/[^\d+]/g,'');
+function waHref(p){let d=String(p||'').replace(/[^\d+]/g,'');if(d.startsWith('+'))d=d.slice(1);else if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='20'+d.slice(1);return 'https://wa.me/'+d;}
+const t1500=v=>String(v==null?'':v).trim().slice(0,1500);
+// ===== الرقم السري (قفل شاشة فقط — مش تشفير) =====
+const GATE_HASH='6b7f7370eb3aad7b6c3e16943521af6fca6f4e72f50689c144f20b3fe2b2569d';
+const normalizeCode=s=>String(s||'').replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase();
+function sha256(msg){const utf8=unescape(encodeURIComponent(msg));
+const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+const H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+const bytes=[];for(let i=0;i<utf8.length;i++)bytes.push(utf8.charCodeAt(i));
+const bitLen=bytes.length*8;bytes.push(0x80);while(bytes.length%64!==56)bytes.push(0);
+for(let i=7;i>=0;i--)bytes.push(i>=4?0:(bitLen>>>(i*8))&0xff);
+const rotr=(x,n)=>(x>>>n)|(x<<(32-n));
+for(let o=0;o<bytes.length;o+=64){const w=[];for(let i=0;i<16;i++)w[i]=(bytes[o+i*4]<<24)|(bytes[o+i*4+1]<<16)|(bytes[o+i*4+2]<<8)|bytes[o+i*4+3];
+for(let i=16;i<64;i++){const s0=rotr(w[i-15],7)^rotr(w[i-15],18)^(w[i-15]>>>3);const s1=rotr(w[i-2],17)^rotr(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0;}
+let[a,b,c,d,e,f,g,h]=H;
+for(let i=0;i<64;i++){const S1=rotr(e,6)^rotr(e,11)^rotr(e,25);const ch=(e&f)^(~e&g);const t1=(h+S1+ch+K[i]+w[i])|0;const S0=rotr(a,2)^rotr(a,13)^rotr(a,22);const mj=(a&b)^(a&c)^(b&c);const t2=(S0+mj)|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;}
+H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;}
+return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');}
+// ===== التخزين على الجهاز =====
+const KEY='church-app-data-v1';
+const blankDB=()=>({settings:{priestName:'',lastBackup:''},ikhwah:[],confessors:[],families:[],donations:[],needs:[],liturgies:[],deacons:[]});
+let storageOK=true;
+function loadDB(){try{const s=localStorage.getItem(KEY);if(s){const d=JSON.parse(s);const b=blankDB();for(const k of Object.keys(b))d[k]=d[k]!==undefined?d[k]:b[k];d.settings=Object.assign({},b.settings,d.settings||{});return d;}}catch(e){storageOK=false;}return blankDB();}
+function saveDB(){try{localStorage.setItem(KEY,JSON.stringify(App.db));return true;}catch(e){storageOK=false;return false;}}
+// ===== تعريف الأقسام =====
+const MARITAL=['أعزب','متزوج','أرمل','مطلق','مخطوب'];
+const INTERVALS=[[14,'كل أسبوعين'],[30,'كل شهر'],[60,'كل شهرين'],[90,'كل ٣ شهور'],[180,'كل ٦ شهور']];
+const RANKS=['خادم','إبسالتس','أغنسطس','إبيدياكون','أرشيدياكون'];
+const LIT_KINDS=['قداس','عشية','تسبحة','صلاة أخرى'];
+const SECS={
+ ikhwah:{coll:'ikhwah',title:'أسرة إخوة الرب',req:['name','اسم الأسرة'],fields:[
+  ['name','اسم الأسرة'],['phone','رقم التليفون','tel'],['address','العنوان'],['area','المنطقة'],['members','عدد الأفراد','num'],['amount','المساعدة الشهرية بالجنيه','num'],['kind','نوع المساعدة','select',['شهرية','مقطوعة','حسب الحاجة'],'اختار النوع'],['notes','ملاحظات','ta']]},
+ conf:{coll:'confessors',title:'معترف',req:['name','الاسم'],fields:[
+  ['name','الاسم'],['phone','رقم التليفون','tel'],['address','العنوان'],['family','الأسرة'],['marital','الحالة الاجتماعية','select',MARITAL,'غير محدد'],['job','الشغل'],['every','المتابعة','select',INTERVALS.map(i=>i[1]),'اختار المدة'],['notes','ملاحظات','ta']]},
+ fam:{coll:'families',title:'أسرة من أسر الكنيسة',req:['name','اسم الأسرة'],fields:[
+  ['name','اسم الأسرة'],['phone','رقم التليفون','tel'],['address','العنوان'],['area','المنطقة'],['count','عدد الأفراد','num'],['notes','ملاحظات','ta']]},
+ don:{coll:'donations',title:'تبرع',req:['amount','المبلغ'],fields:[
+  ['donor','اسم المتبرع'],['amount','المبلغ بالجنيه','num'],['date','التاريخ','date'],['purpose','الغرض','select',['إخوة الرب','عشية','بناء وترميم','كهنوت وخدام','أخرى'],'اختار الغرض'],['notes','ملاحظات','ta']]},
+ need:{coll:'needs',title:'احتياج',req:['title','الاحتياج'],fields:[
+  ['title','الاحتياج'],['who','المستفيد'],['cost','التكلفة التقريبية بالجنيه','num'],['notes','ملاحظات','ta']]},
+ dea:{coll:'deacons',title:'شماس',req:['name','الاسم'],fields:[
+  ['name','الاسم'],['phone','رقم التليفون','tel'],['rank','الرتبة','select',RANKS,'اختار الرتبة'],['notes','ملاحظات','ta']]},
+ lit:{coll:'liturgies',title:'صلاة',req:['date','التاريخ'],fields:[
+  ['date','التاريخ','date'],['time','الساعة'],['kind','نوع الصلاة','select',LIT_KINDS,'اختار النوع'],['occasion','المناسبة'],['notes','ملاحظات','ta']]},
+};
+function followOf(c,today){if(!c.lastVisit)return{kind:'never',days:9999,label:'لسه ما اتتابعش'};const over=dayNum(today)-(dayNum(c.lastVisit)+(c.every||30));if(over>0)return{kind:'late',days:over,label:'متأخر '+num(over)+' يوم'};if(over>=-7)return{kind:'soon',days:over,label:over===0?'ميعاده النهارده':'ميعاده بعد '+num(-over)+' يوم'};return{kind:'ok',days:over,label:'تمام'};}
+// ===== حالة التطبيق =====
+window.App={
+ db:loadDB(), unlocked:false, gateErr:'',
+ tab:'home', mOff:0, flt:'pending', q:'', form:null, openCard:'', markId:'', showPast:false,
+ msg:'', exportText:'', pendingImport:null, importErr:'', settingsOpen:false,
+};
+const TABS=[
+ ['home','الرئيسية','M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5'],
+ ['ikhwah','إخوة الرب','M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.6 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21z'],
+ ['conf','المعترفين','M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21a8 8 0 0 1 16 0z'],
+ ['fam','الأسر','M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6'],
+ ['don','التبرعات','M12 8v8M8 12h8M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z'],
+ ['lit','القداسات','M12 3v18M7 8h10M5 21h14'],
+];
+const HERO='<svg class="hero" viewBox="0 0 1200 480" role="img" aria-label=""><rect width="1200" height="480" fill="url(#g)"/><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12453a"/><stop offset="1" stop-color="#1f6f5c"/></linearGradient></defs><circle cx="600" cy="240" r="120" fill="none" stroke="#d9b95c" stroke-width="5"/><rect x="580" y="105" width="40" height="270" rx="16" fill="#f0e4c8"/><rect x="505" y="175" width="190" height="40" rx="16" fill="#f0e4c8"/></svg>';
+function icon(d){return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="'+d+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>';}
+function contactBtns(phone){if(!phone)return '';return '<div class="contact"><bdi class="phone" dir="ltr">'+esc(phone)+'</bdi><a class="btn" href="'+telHref(phone)+'">اتصال</a><a class="btn wa" href="'+waHref(phone)+'" target="_blank" rel="noopener">واتساب</a></div>';}
+function avatar(ch,cls){return '<span class="avatar'+(cls?' '+cls:'')+'" aria-hidden="true">'+esc(ch||'؟')+'</span>';}
+function matchQ(vals){const s=norm(App.q.trim());return !s||vals.some(v=>norm(v).includes(s));}
+function searchBox(ph){return '<div class="search"><input type="search" value="'+esc(App.q)+'" placeholder="'+esc(ph)+'" aria-label="بحث" oninput="App.q=this.value;App.renderLists()">'+(App.q?'<button type="button" aria-label="مسح البحث" onclick="App.q=\'\';App.render()">×</button>':'')+'</div>';}
+// ===== الرئيسية =====
+function homeHtml(){
+ const d=App.db,today=todayStr(),mk=monthKey(0);
+ const act=d.ikhwah.filter(f=>f.active!==false);
+ const notYet=act.filter(f=>!(f.got&&f.got[mk])).length;
+ const due=d.confessors.filter(c=>['late','never'].includes(followOf(c,today).kind)).length;
+ const mSum=d.donations.filter(x=>String(x.date||'').startsWith(mk)).reduce((s,x)=>s+parseMoney(x.amount),0);
+ const up=d.liturgies.filter(l=>l.date>=today).length;
+ const tiles=[
+  ['ikhwah',num(act.length),'أسرة إخوة الرب',act.length===0?'':(notYet?num(notYet)+' لسه ما صرفوش الشهر ده':'الكل صرف الشهر ده ✓')],
+  ['conf',num(d.confessors.length),'معترف',d.confessors.length===0?'':(due?num(due)+' محتاج متابعة':'المتابعة تمام ✓')],
+  ['fam',num(d.families.length),'أسرة في الكنيسة',''],
+  ['don',fmtMoney(mSum),'تبرعات '+monthLabel(mk),'جنيه'],
+  ['lit',num(up),'صلاة جاية',''],
+  ['lit',num(d.deacons.length),'شماس',''],
+ ];
+ let h=HERO+'<div class="tiles">'+tiles.map(t=>'<button type="button" class="tile" onclick="App.go(\''+t[0]+'\')"><b>'+t[1]+'</b><span>'+esc(t[2]+(t[3]?' — '+t[3]:''))+'</span></button>').join('')+'</div>';
+ if(!storageOK)h+='<p class="warn">تنبيه مهم: المتصفح مش بيحفظ البيانات على الجهاز ده. أي حاجة هتكتبها هتضيع لو قفلت الصفحة. جرّب تفتح الملف في متصفح كروم.</p>';
+ const lb=d.settings.lastBackup;
+ const days=lb?dayNum(today)-dayNum(lb):null;
+ h+='<div class="box"><h2>النسخة الاحتياطية</h2>'
+  +'<p class="muted">'+(lb?('آخر نسخة احتياطية: '+fmtDate(lb)+(days>7?' — عدى عليها أكتر من أسبوع، اعمل واحدة جديدة':'')):'لسه معملتش نسخة احتياطية. اعمل واحدة دلوقتي عشان البيانات متضيعش.')+'</p>'
+  +'<p class="muted">البيانات متسجلة على الجهاز ده بس. عشان تنقلها لموبايل تاني: نزّل النسخة هنا، ابعت الملف على واتساب، وافتحه من الجهاز التاني واستورده.</p>'
+  +'<div class="fbtns"><button type="button" class="btn okb" onclick="App.doExport()">تنزيل نسخة احتياطية</button><label class="btn b2" style="margin:0">استيراد من ملف<input type="file" accept=".json,application/json" style="display:none" onchange="App.importFile(event)"></label></div>'
+  +(App.exportText?'<textarea id="exportArea" rows="5" readonly dir="ltr" style="font-size:11px">'+esc(App.exportText)+'</textarea><div class="fbtns"><button type="button" class="btn b2" onclick="App.copyExport()">نسخ النص</button></div><p class="okmsg">اتنزلت النسخة. لو التنزيل ماشتغلش، انسخ النص ده واحفظه في أي حتة (مثلا رسالة واتساب لنفسك).</p>':'')
+  +'<details><summary class="muted" style="cursor:pointer">استيراد بلصق النص</summary><div class="form" style="padding-top:10px"><textarea id="impArea" rows="4" dir="ltr" placeholder="الصق نص النسخة الاحتياطية هنا"></textarea>'+(App.importErr?'<p class="err">'+esc(App.importErr)+'</p>':'')+'<div class="fbtns"><button type="button" class="btn" onclick="App.importPaste()">استيراد النص</button></div></div></details>'
+  +'</div>';
+ if(App.pendingImport){
+  const p=App.pendingImport;
+  h+='<div class="box"><h2>تأكيد الاستيراد</h2><p>الملف فيه: '+num(p.__counts.join('، '))+'. الاستيراد هيشيل كل البيانات الحالية ويحط مكانها بيانات النسخة.</p><div class="fbtns"><button type="button" class="btn del" onclick="App.confirmImport()">أيوه، استورد واستبدل</button><button type="button" class="btn b2" onclick="App.pendingImport=null;App.render()">إلغاء</button></div></div>';
+ }
+ h+='<div class="box"><h2>تثبيت التطبيق على الموبايل</h2><p class="muted">من متصفح كروم: افتح قائمة ⋮ (فوق على الشمال) ← «إضافة إلى الشاشة الرئيسية» / «تثبيت التطبيق». هيبقى له أيقونة زي أي تطبيق وبيشتغل من غير نت.</p></div>';
+ h+='<div class="box"><h2>إعدادات</h2><p><b>اسم الكاهن:</b> '+esc(d.settings.priestName||'لسه متحددش')+'</p>'
+  +(App.settingsOpen
+   ?'<div class="field"><span>اسم الكاهن (زي: أبونا دانيال)</span><input id="set_priest" value="'+esc(d.settings.priestName||'')+'"></div><div class="fbtns"><button type="button" class="btn okb" onclick="App.saveSettings()">حفظ</button><button type="button" class="btn b2" onclick="App.settingsOpen=false;App.render()">إلغاء</button></div>'
+   :'<div class="fbtns"><button type="button" class="btn b2" onclick="App.settingsOpen=true;App.render()">تغيير</button></div>')
+  +'</div>';
+ h+='<p class="footer">البيانات محفوظة على الجهاز ده بس · الرقم السري قفل شاشة مش تشفير</p>';
+ return h;
+}
+// ===== إخوة الرب =====
+function ikhCard(f,mk){
+ const got=f.got&&f.got[mk];
+ const open=App.openCard==='ikhwah:'+f.id;
+ let h='<li class="card"><button type="button" class="chead" onclick="App.toggleCard(\'ikhwah:'+f.id+'\')">'
+  +avatar(f.name.charAt(0))
+  +'<span class="cmain"><strong>'+esc(f.name)+'</strong><small>'+esc([f.area,f.members?num(f.members)+' أفراد':'',f.amount?num(f.amount)+' جنيه/'+(f.kind==='شهرية'?'شهر':'مرة'):''].filter(Boolean).join(' · ')||'اضغط للتفاصيل')+'</small></span>'
+  +(f.active===false?'<span class="chip none">موقوفة</span>':got?'<span class="chip ok">اتصرفت</span>':'<span class="chip off">لسه</span>')
+  +'</button>'+contactBtns(f.phone);
+ if(open){
+  const hist=Object.keys(f.got||{}).sort().reverse().slice(0,6);
+  h+='<dl class="dl"><dt>العنوان</dt><dd>'+esc(f.address||'غير مسجل')+'</dd><dt>المنطقة</dt><dd>'+esc(f.area||'غير مسجل')+'</dd><dt>عدد الأفراد</dt><dd>'+(f.members?num(f.members):'غير مسجل')+'</dd><dt>المساعدة</dt><dd>'+esc(f.amount?num(f.amount)+' جنيه ('+(f.kind||'شهرية')+')':(f.kind||'شهرية'))+'</dd>'+(f.notes?'<dt>ملاحظات</dt><dd>'+esc(f.notes)+'</dd>':'')+'</dl>';
+  if(hist.length)h+='<div class="hist"><b>آخر الصرفيات:</b><ul>'+hist.map(k=>'<li>'+monthLabel(k)+(f.got[k].a?': '+num(f.got[k].a)+' جنيه':'')+(f.got[k].d?' ('+fmtDate(f.got[k].d)+')':'')+'</li>').join('')+'</ul></div>';
+ }
+ if(f.active!==false){
+  if(got)h+='<div class="markrow"><span class="chip ok">اتصرفت'+(got.d?' '+fmtDate(got.d):'')+(got.a?' — '+num(got.a)+' جنيه':'')+'</span><button type="button" class="btn b2" onclick="App.unmark(\''+f.id+'\')">تراجع</button></div>';
+  else if(App.markId===f.id)h+='<div class="markbox"><div class="field"><span>تاريخ الصرف</span><input type="date" id="m_d" dir="ltr" value="'+todayStr()+'"></div><div class="field"><span>المبلغ بالجنيه</span><input inputmode="numeric" id="m_a" dir="ltr" value="'+esc(f.amount||'')+'"></div><div class="fbtns"><button type="button" class="btn okb" onclick="App.markSave(\''+f.id+'\')">تأكيد الصرف</button><button type="button" class="btn b2" onclick="App.markId=\'\';App.render()">إلغاء</button></div></div>';
+  else h+='<div class="btnrow"><button type="button" class="btn okb bigtap" onclick="App.markId=\''+f.id+'\';App.render()">اتصرفت مساعدة الشهر ده</button></div>';
+ }
+ h+='<div class="btnrow"><button type="button" class="btn b2" onclick="App.editForm(\'ikhwah\',\''+f.id+'\')">تعديل</button><button type="button" class="btn del" onclick="App.askDel(\'ikhwah\',\''+f.id+'\')">مسح</button></div></li>';
+ return h;
+}
+function ikhwahListHtml(){
+ const d=App.db,mk=monthKey(App.mOff);
+ const act=d.ikhwah.filter(f=>f.active!==false);
+ const notYet=act.filter(f=>!(f.got&&f.got[mk]));
+ const gotIt=act.filter(f=>f.got&&f.got[mk]);
+ let list=(App.flt==='pending'?notYet:App.flt==='done'?gotIt:d.ikhwah).filter(f=>matchQ([f.name,f.phone,f.area,f.address]));
+ list=list.slice().sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+ if(d.ikhwah.length===0)return '<p class="empty">لسه مفيش أسر مسجلة في إخوة الرب. اضغط «إضافة أسرة» تحت.</p>';
+ if(list.length===0)return '<p class="empty">'+(App.flt==='pending'?'كل الأسر صرفت مساعدة الشهر ده ✓':'مفيش نتيجة.')+'</p>';
+ return '<ul class="list">'+list.map(f=>ikhCard(f,mk)).join('')+'</ul>';
+}
+function ikhwahHtml(){
+ const d=App.db,mk=monthKey(App.mOff);
+ const act=d.ikhwah.filter(f=>f.active!==false);
+ const notYet=act.filter(f=>!(f.got&&f.got[mk]));
+ const gotIt=act.filter(f=>f.got&&f.got[mk]);
+ const total=gotIt.reduce((s,f)=>s+parseMoney((f.got[mk]&&f.got[mk].a)||f.amount),0);
+ return '<div class="monthnav"><button type="button" class="btn b2" aria-label="الشهر اللي فات" onclick="App.mOff++;App.render()">‹</button><b>'+monthLabel(mk)+(App.mOff===0?' (الشهر ده)':'')+'</b><button type="button" class="btn b2" aria-label="الشهر الجاي" '+(App.mOff<=0?'disabled':'')+' onclick="App.mOff--;App.render()">›</button></div>'
+ +'<div class="stats s3"><div><b>'+num(notYet.length)+'</b><span>لسه ما صرفوش</span></div><div><b>'+num(gotIt.length)+'</b><span>صرفوا</span></div><div><b>'+fmtMoney(total)+'</b><span>جنيه اتصرفت</span></div></div>'
+ +'<div class="filters"><button type="button" class="fbtn'+(App.flt==='pending'?' on':'')+'" onclick="App.flt=\'pending\';App.render()">لسه ما صرفوش ('+num(notYet.length)+')</button><button type="button" class="fbtn'+(App.flt==='done'?' on':'')+'" onclick="App.flt=\'done\';App.render()">صرفوا ('+num(gotIt.length)+')</button><button type="button" class="fbtn'+(App.flt==='all'?' on':'')+'" onclick="App.flt=\'all\';App.render()">الكل ('+num(d.ikhwah.length)+')</button></div>'
+ +searchBox('ابحث: اسم، تليفون، منطقة')
+ +'<div id="listarea">'+ikhwahListHtml()+'</div>'
+ +addRow('ikhwah','إضافة أسرة إخوة الرب');
+}
+// ===== المعترفين =====
+function confCard(c,today){
+ const f=followOf(c,today);
+ const open=App.openCard==='conf:'+c.id;
+ const iv=INTERVALS.find(i=>i[0]===c.every);
+ let h='<li class="card"><button type="button" class="chead" onclick="App.toggleCard(\'conf:'+c.id+'\')">'
+  +avatar(c.name.charAt(0),'s')
+  +'<span class="cmain"><strong>'+esc(c.name)+'</strong><small>'+esc([c.address,c.job].filter(Boolean).join(' · ')||'اضغط للتفاصيل')+'</small></span>'
+  +'<span class="chip '+(f.kind==='late'||f.kind==='never'?'off':f.kind==='soon'?'mid':'ok')+'">'+f.label+'</span></button>'
+  +contactBtns(c.phone);
+ if(open)h+='<dl class="dl"><dt>العنوان</dt><dd>'+esc(c.address||'غير مسجل')+'</dd><dt>الأسرة</dt><dd>'+esc(c.family||'غير مسجل')+'</dd><dt>الحالة الاجتماعية</dt><dd>'+esc(c.marital||'غير مسجل')+'</dd><dt>الشغل</dt><dd>'+esc(c.job||'غير مسجل')+'</dd><dt>آخر متابعة</dt><dd><bdi dir="ltr">'+esc(c.lastVisit||'لسه')+'</bdi>'+(c.lastVisit?' — '+fmtDate(c.lastVisit):'')+'</dd><dt>المتابعة</dt><dd>'+esc(iv?iv[1]:'')+'</dd>'+(c.notes?'<dt>ملاحظات</dt><dd>'+esc(c.notes)+'</dd>':'')+'</dl>';
+ h+='<div class="btnrow"><button type="button" class="btn okb bigtap" onclick="App.visited(\''+c.id+'\')">تمت المتابعة النهارده</button><button type="button" class="btn b2" onclick="App.editForm(\'conf\',\''+c.id+'\')">تعديل</button><button type="button" class="btn del" onclick="App.askDel(\'conf\',\''+c.id+'\')">مسح</button></div></li>';
+ return h;
+}
+function confListHtml(){
+ const today=todayStr();
+ const found=App.db.confessors.filter(c=>matchQ([c.name,c.phone,c.address,c.family,c.job]));
+ if(App.db.confessors.length===0)return '<p class="empty">لسه مفيش معترفين مسجلين. اضغط «إضافة معترف» تحت.</p>';
+ if(found.length===0)return '<p class="empty">مفيش نتيجة للبحث ده.</p>';
+ const grp=k=>found.filter(c=>k.includes(followOf(c,today).kind)).sort((a,b)=>followOf(b,today).days-followOf(a,today).days||a.name.localeCompare(b.name,'ar'));
+ const late=grp(['late','never']),soon=grp(['soon']),ok=grp(['ok']);
+ let h='';
+ if(late.length)h+='<h3 class="sech">محتاج متابعة <small>'+num(late.length)+'</small></h3><ul class="list">'+late.map(c=>confCard(c,today)).join('')+'</ul>';
+ if(soon.length)h+='<h3 class="sech">ميعاده قريب <small>'+num(soon.length)+'</small></h3><ul class="list">'+soon.map(c=>confCard(c,today)).join('')+'</ul>';
+ if(ok.length)h+='<h3 class="sech">متابعته تمام <small>'+num(ok.length)+'</small></h3><ul class="list">'+ok.map(c=>confCard(c,today)).join('')+'</ul>';
+ return h;
+}
+function confHtml(){
+ const today=todayStr();
+ const due=App.db.confessors.filter(c=>['late','never'].includes(followOf(c,today).kind)).length;
+ return '<p class="warn">بيانات التواصل والمتابعة بس. سر الاعتراف ميتكتبش هنا خالص.</p>'
+ +'<div class="stats"><div><b>'+num(App.db.confessors.length)+'</b><span>معترف</span></div><div><b>'+num(due)+'</b><span>محتاج متابعة</span></div></div>'
+ +searchBox('ابحث: اسم، تليفون، عنوان، شغل')
+ +'<div id="listarea">'+confListHtml()+'</div>'
+ +addRow('conf','إضافة معترف');
+}
+// ===== أسر الكنيسة =====
+function famCard(f){
+ const open=App.openCard==='fam:'+f.id;
+ let h='<li class="card"><button type="button" class="chead" onclick="App.toggleCard(\'fam:'+f.id+'\')">'
+  +avatar(f.name.charAt(0))
+  +'<span class="cmain"><strong>'+esc(f.name)+'</strong><small>'+esc([f.area,f.count?num(f.count)+' أفراد':''].filter(Boolean).join(' · ')||'اضغط للتفاصيل')+'</small></span></button>'
+  +contactBtns(f.phone);
+ if(open)h+='<dl class="dl"><dt>العنوان</dt><dd>'+esc(f.address||'غير مسجل')+'</dd><dt>المنطقة</dt><dd>'+esc(f.area||'غير مسجل')+'</dd><dt>عدد الأفراد</dt><dd>'+(f.count?num(f.count):'غير مسجل')+'</dd>'+(f.notes?'<dt>ملاحظات</dt><dd>'+esc(f.notes)+'</dd>':'')+'</dl>';
+ h+='<div class="btnrow"><button type="button" class="btn b2" onclick="App.editForm(\'fam\',\''+f.id+'\')">تعديل</button><button type="button" class="btn del" onclick="App.askDel(\'fam\',\''+f.id+'\')">مسح</button></div></li>';
+ return h;
+}
+function famListHtml(){
+ const found=App.db.families.filter(f=>matchQ([f.name,f.phone,f.area,f.address])).slice().sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+ if(App.db.families.length===0)return '<p class="empty">لسه مفيش أسر مسجلة. اضغط «إضافة أسرة» تحت.</p>';
+ if(found.length===0)return '<p class="empty">مفيش نتيجة للبحث ده.</p>';
+ return '<ul class="list">'+found.map(famCard).join('')+'</ul>';
+}
+function famHtml(){
+ const members=App.db.families.reduce((s,f)=>s+(parseInt(f.count)||0),0);
+ return '<div class="stats"><div><b>'+num(App.db.families.length)+'</b><span>أسرة مسجلة</span></div><div><b>'+num(members)+'</b><span>فرد</span></div></div>'
+ +searchBox('ابحث: اسم الأسرة، تليفون، منطقة')
+ +'<div id="listarea">'+famListHtml()+'</div>'
+ +addRow('fam','إضافة أسرة');
+}
+// ===== التبرعات والاحتياجات =====
+function donHtml(){
+ const d=App.db,mk=monthKey(0);
+ const monthDons=d.donations.filter(x=>String(x.date||'').startsWith(mk));
+ const mSum=monthDons.reduce((s,x)=>s+parseMoney(x.amount),0);
+ const openNeeds=d.needs.filter(n=>n.status!=='done');
+ const openCost=openNeeds.reduce((s,n)=>s+parseMoney(n.cost),0);
+ let h='<div class="stats s3"><div><b>'+fmtMoney(mSum)+'</b><span>تبرعات '+monthLabel(mk)+'</span></div><div><b>'+num(openNeeds.length)+'</b><span>احتياج مفتوح</span></div><div><b>'+fmtMoney(openCost)+'</b><span>تكلفتها التقريبية</span></div></div>';
+ h+='<h3 class="sech">الاحتياجات <small>'+num(d.needs.length)+'</small></h3>';
+ if(d.needs.length===0)h+='<p class="empty">مفيش احتياجات مسجلة.</p>';
+ else{
+  const sorted=openNeeds.concat(d.needs.filter(n=>n.status==='done'));
+  h+='<ul class="list">'+sorted.map(n=>'<li class="card"><div class="chead">'+avatar(n.status==='done'?'✓':'!',n.status==='done'?'':'s')+'<span class="cmain"><strong>'+esc(n.title)+'</strong><small>'+esc([n.who,n.cost?'حوالي '+num(n.cost)+' جنيه':''].filter(Boolean).join(' · '))+'</small></span>'+(n.status==='done'?'<span class="chip ok">اتغطى</span>':'<span class="chip off">مفتوح</span>')+'</div>'+(n.notes?'<p class="muted">'+esc(n.notes)+'</p>':'')+'<div class="btnrow"><button type="button" class="btn '+(n.status==='done'?'b2':'okb')+'" onclick="App.toggleNeed(\''+n.id+'\')">'+(n.status==='done'?'ارجع مفتوح':'اتغطى ✓')+'</button><button type="button" class="btn b2" onclick="App.editForm(\'need\',\''+n.id+'\')">تعديل</button><button type="button" class="btn del" onclick="App.askDel(\'need\',\''+n.id+'\')">مسح</button></div></li>').join('')+'</ul>';
+ }
+ h+=addRow('need','إضافة احتياج');
+ h+='<h3 class="sech">سجل التبرعات <small>'+num(d.donations.length)+'</small></h3>';
+ h+=searchBox('ابحث: متبرع، غرض');
+ h+='<div id="listarea">'+donListHtml()+'</div>';
+ h+=addRow('don','تسجيل تبرع');
+ return h;
+}
+function donListHtml(){
+ const list=App.db.donations.filter(x=>matchQ([x.donor,x.purpose,x.notes])).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+ if(App.db.donations.length===0)return '<p class="empty">لسه مفيش تبرعات مسجلة.</p>';
+ if(list.length===0)return '<p class="empty">مفيش نتيجة للبحث ده.</p>';
+ return '<ul class="list">'+list.slice(0,200).map(x=>'<li class="card"><div class="chead">'+avatar('ج','m')+'<span class="cmain"><strong>'+esc((x.amount?num(x.amount)+' جنيه':'تبرع')+(x.donor?' — '+x.donor:''))+'</strong><small>'+esc([x.purpose,x.date?fmtDate(x.date):''].filter(Boolean).join(' · '))+'</small></span></div>'+(x.notes?'<p class="muted">'+esc(x.notes)+'</p>':'')+'<div class="btnrow"><button type="button" class="btn b2" onclick="App.editForm(\'don\',\''+x.id+'\')">تعديل</button><button type="button" class="btn del" onclick="App.askDel(\'don\',\''+x.id+'\')">مسح</button></div></li>').join('')+'</ul>';
+}
+// ===== القداسات والشمامسة =====
+function litCard(l){
+ const deacons=App.db.deacons;
+ const ds=(l.deacons||[]).map(id=>deacons.find(x=>x.id===id)).filter(Boolean);
+ const open=App.openCard==='lit:'+l.id;
+ let h='<li class="card"><button type="button" class="chead" onclick="App.toggleCard(\'lit:'+l.id+'\')">'
+  +avatar('✝')
+  +'<span class="cmain"><strong>'+esc(l.kind||'قداس')+(l.occasion?' — '+esc(l.occasion):'')+'</strong><small>'+esc([fmtDate(l.date),l.time].filter(Boolean).join(' · '))+'</small></span>'
+  +(ds.length?'<span class="chip none">'+num(ds.length)+' شماس</span>':'')
+  +'</button>';
+ if(ds.length)h+='<div class="tags">'+ds.map(x=>'<span class="tag">'+esc(x.name)+'</span>').join('')+'</div>';
+ if(open){
+  if(ds.length)h+='<dl class="dl">'+ds.map(x=>'<dt>'+esc(x.name)+(x.rank?' ('+esc(x.rank)+')':'')+'</dt><dd>'+(x.phone?'<a class="telink" href="'+telHref(x.phone)+'" dir="ltr">'+esc(x.phone)+'</a>':'مفيش رقم')+'</dd>').join('')+'</dl>';
+  if(l.notes)h+='<p class="muted">'+esc(l.notes)+'</p>';
+ }
+ h+='<div class="btnrow"><button type="button" class="btn b2" onclick="App.editForm(\'lit\',\''+l.id+'\')">تعديل</button><button type="button" class="btn del" onclick="App.askDel(\'lit\',\''+l.id+'\')">مسح</button></div></li>';
+ return h;
+}
+function litHtml(){
+ const d=App.db,today=todayStr();
+ const up=d.liturgies.filter(l=>l.date>=today).sort((a,b)=>a.date.localeCompare(b.date)||String(a.time||'').localeCompare(String(b.time||'')));
+ const past=d.liturgies.filter(l=>l.date<today).sort((a,b)=>b.date.localeCompare(a.date));
+ let h='<div class="stats"><div><b>'+num(up.length)+'</b><span>صلاة جاية</span></div><div><b>'+num(d.deacons.length)+'</b><span>شماس</span></div></div>';
+ h+='<h3 class="sech">القداسات والصلوات الجاية <small>'+num(up.length)+'</small></h3>';
+ h+=up.length?'<ul class="list">'+up.map(litCard).join('')+'</ul>':'<p class="empty">مفيش صلوات جاية مسجلة.</p>';
+ if(past.length)h+='<div class="btnrow"><button type="button" class="btn b2" onclick="App.showPast=!App.showPast;App.render()">'+(App.showPast?'خبّي السابقة':'الصلوات السابقة ('+num(past.length)+')')+'</button></div>'+(App.showPast?'<ul class="list past" style="margin-top:10px">'+past.slice(0,50).map(litCard).join('')+'</ul>':'');
+ h+=addRow('lit','إضافة صلاة');
+ h+='<h3 class="sech">الشمامسة <small>'+num(d.deacons.length)+'</small></h3>';
+ h+=searchBox('ابحث: اسم، رتبة');
+ h+='<div id="listarea">'+deaListHtml()+'</div>';
+ h+=addRow('dea','إضافة شماس');
+ return h;
+}
+function deaListHtml(){
+ const list=App.db.deacons.filter(x=>matchQ([x.name,x.rank,x.phone])).slice().sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+ if(App.db.deacons.length===0)return '<p class="empty">لسه مفيش شمامسة مسجلين.</p>';
+ if(list.length===0)return '<p class="empty">مفيش نتيجة للبحث ده.</p>';
+ return '<ul class="list">'+list.map(x=>'<li class="card"><div class="chead">'+avatar(x.name.charAt(0),'s')+'<span class="cmain"><strong>'+esc(x.name)+'</strong><small>'+esc(x.rank||'شماس')+'</small></span></div>'+contactBtns(x.phone)+(x.notes?'<p class="muted">'+esc(x.notes)+'</p>':'')+'<div class="btnrow"><button type="button" class="btn b2" onclick="App.editForm(\'dea\',\''+x.id+'\')">تعديل</button><button type="button" class="btn del" onclick="App.askDel(\'dea\',\''+x.id+'\')">مسح</button></div></li>').join('')+'</ul>';
+}
+function addRow(sec,label){return '<div class="addwrap"><button type="button" class="btn big" onclick="App.addForm(\''+sec+'\')">'+esc(label)+'</button></div>';}
+// ===== نموذج إضافة/تعديل =====
+function formHtml(){
+ const sec=App.form.sec,id=App.form.id,cfg=SECS[sec];
+ const rec=id?App.db[cfg.coll].find(r=>r.id===id):null;
+ let h='<form class="form" onsubmit="event.preventDefault();App.saveForm()"><h3>'+(rec?'تعديل ':'إضافة ')+esc(cfg.title)+'</h3>';
+ if(sec==='conf')h+='<p class="warn">اكتب بيانات التواصل بس. ممنوع تسجل أي حاجة من سر الاعتراف.</p>';
+ for(const f of cfg.fields){
+  const[key,label,type,opts,blank]=f;
+  let val=rec?(rec[key]!==undefined?rec[key]:''):'';
+  if(sec==='conf'&&key==='every'&&rec){const iv=INTERVALS.find(i=>i[0]===rec.every);val=iv?iv[1]:'';}
+  if(sec==='don'&&key==='date'&&!rec)val=todayStr();
+  h+='<div class="field"><span>'+esc(label)+'</span>';
+  if(type==='ta')h+='<textarea id="f_'+key+'" rows="3">'+esc(val)+'</textarea>';
+  else if(type==='select')h+='<select id="f_'+key+'"><option value="">'+esc(blank||'اختار')+'</option>'+(opts||[]).map(o=>'<option value="'+esc(o)+'"'+(String(val)===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
+  else h+='<input id="f_'+key+'" type="'+(type==='tel'?'tel':type==='date'?'date':'text')+'"'+(type==='num'?' inputmode="numeric"':'')+(type==='tel'||type==='date'||type==='num'?' dir="ltr"':'')+' value="'+esc(val)+'">';
+  h+='</div>';
+ }
+ if(sec==='ikhwah')h+='<label class="check"><input type="checkbox" id="f_active"'+(!rec||rec.active!==false?' checked':'')+'> الأسرة نشطة (بتستلم مساعدة)</label>';
+ if(sec==='lit'&&App.db.deacons.length){
+  const sel=rec?(rec.deacons||[]):[];
+  h+='<div class="field"><span>الشمامسة</span><div class="deacpick">'+App.db.deacons.map(x=>'<label class="check"><input type="checkbox" class="f_dea" value="'+x.id+'"'+(sel.includes(x.id)?' checked':'')+'> '+esc(x.name)+'</label>').join('')+'</div></div>';
+ }
+ h+='<p class="err" id="formErr" style="display:none"></p>';
+ h+='<div class="fbtns"><button type="submit" class="btn okb">حفظ</button><button type="button" class="btn b2" onclick="App.form=null;App.render()">إلغاء</button></div></form>';
+ return h;
+}
+// ===== أكشنز =====
+App.go=function(t){App.tab=t;App.form=null;App.openCard='';App.markId='';App.q='';App.msg='';App.render();window.scrollTo(0,0);};
+App.toggleCard=function(k){App.openCard=App.openCard===k?'':k;App.render();};
+App.addForm=function(sec){App.form={sec:sec,id:null};App.render();};
+App.editForm=function(sec,id){App.form={sec:sec,id:id};App.render();window.scrollTo(0,0);};
+App.saveForm=function(){
+ const sec=App.form.sec,id=App.form.id,cfg=SECS[sec];
+ const props={};
+ for(const f of cfg.fields)props[f[0]]=t1500(document.getElementById('f_'+f[0]).value);
+ if(!props[cfg.req[0]]){const e=document.getElementById('formErr');e.textContent='اكتب '+cfg.req[1]+' الأول';e.style.display='block';return;}
+ if(sec==='conf'){const iv=INTERVALS.find(i=>i[1]===props.every);props.every=iv?iv[0]:30;}
+ if(sec==='ikhwah')props.active=document.getElementById('f_active').checked;
+ if(sec==='lit')props.deacons=Array.from(document.querySelectorAll('.f_dea:checked')).map(x=>x.value);
+ const coll=App.db[cfg.coll];
+ if(id){const rec=coll.find(r=>r.id===id);if(rec)Object.assign(rec,props);}
+ else coll.push(Object.assign({id:uid()},props));
+ saveDB();App.form=null;App.render();
+};
+App.askDel=function(sec,id){
+ const cfg=SECS[sec];
+ if(!window.confirm('متأكد إنك عايز تمسح السجل ده؟'))return;
+ App.db[cfg.coll]=App.db[cfg.coll].filter(r=>r.id!==id);
+ saveDB();App.render();
+};
+App.markSave=function(id){
+ const f=App.db.ikhwah.find(r=>r.id===id);if(!f)return;
+ const d=t1500(document.getElementById('m_d').value)||todayStr();
+ const a=t1500(document.getElementById('m_a').value);
+ f.got=f.got||{};f.got[monthKey(App.mOff)]={d:d,a:a};
+ saveDB();App.markId='';App.render();
+};
+App.unmark=function(id){
+ const f=App.db.ikhwah.find(r=>r.id===id);if(!f||!f.got)return;
+ delete f.got[monthKey(App.mOff)];saveDB();App.render();
+};
+App.visited=function(id){
+ const c=App.db.confessors.find(r=>r.id===id);if(!c)return;
+ c.lastVisit=todayStr();saveDB();App.render();
+};
+App.toggleNeed=function(id){
+ const n=App.db.needs.find(r=>r.id===id);if(!n)return;
+ n.status=n.status==='done'?'open':'done';saveDB();App.render();
+};
+App.saveSettings=function(){
+ App.db.settings.priestName=t1500(document.getElementById('set_priest').value);
+ saveDB();App.settingsOpen=false;App.render();
+};
+// ===== نسخ احتياطي واستيراد =====
+App.doExport=function(){
+ App.db.settings.lastBackup=todayStr();saveDB();
+ const data=JSON.stringify(App.db,null,2);
+ App.exportText=data;
+ try{
+  const blob=new Blob([data],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='نسخة-احتياطية-الكنيسة-'+todayStr()+'.json';
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);
+ }catch(e){}
+ App.render();
+};
+App.copyExport=function(){
+ const ta=document.getElementById('exportArea');if(!ta)return;
+ ta.focus();ta.select();
+ let ok=false;
+ try{ok=document.execCommand('copy');}catch(e){}
+ if(!ok&&navigator.clipboard){navigator.clipboard.writeText(ta.value).catch(()=>{});}
+};
+function cleanImport(p){
+ if(!p||typeof p!=='object'||Array.isArray(p))throw new Error('bad');
+ const b=blankDB();const out=blankDB();const counts=[];
+ const names={ikhwah:'أسر إخوة الرب',confessors:'معترف',families:'أسر',donations:'تبرع',needs:'احتياج',liturgies:'صلاة',deacons:'شماس'};
+ for(const k of Object.keys(names)){
+  const arr=p[k];
+  if(arr!==undefined&&!Array.isArray(arr))throw new Error('bad');
+  out[k]=(arr||[]).filter(r=>r&&typeof r==='object'&&typeof r.id==='string');
+  counts.push(num(out[k].length)+' '+names[k]);
+ }
+ if(p.settings&&typeof p.settings==='object')out.settings=Object.assign({},b.settings,{priestName:t1500(p.settings.priestName),lastBackup:t1500(p.settings.lastBackup)});
+ out.__counts=counts;
+ return out;
+}
+App.importFile=function(ev){
+ const file=ev.target.files&&ev.target.files[0];if(!file)return;
+ const rd=new FileReader();
+ rd.onload=()=>{
+  try{App.pendingImport=cleanImport(JSON.parse(String(rd.result)));App.importErr='';}
+  catch(e){App.importErr='الملف ده مش نسخة احتياطية صحيحة.';App.pendingImport=null;}
+  App.render();
+ };
+ rd.readAsText(file);
+ ev.target.value='';
+};
+App.importPaste=function(){
+ const ta=document.getElementById('impArea');
+ try{App.pendingImport=cleanImport(JSON.parse(ta.value));App.importErr='';}
+ catch(e){App.importErr='النص ده مش نسخة احتياطية صحيحة. الصق النص كله زي ما هو.';App.pendingImport=null;}
+ App.render();
+};
+App.confirmImport=function(){
+ const p=App.pendingImport;if(!p)return;
+ delete p.__counts;
+ App.db=p;saveDB();
+ App.pendingImport=null;App.exportText='';App.render();
+};
+// ===== الرقم السري =====
+App.unlock=function(){
+ const inp=document.getElementById('gatecode');
+ const h=sha256(normalizeCode(inp.value));
+ if(h===GATE_HASH){App.unlocked=true;App.gateErr='';try{sessionStorage.setItem('church-unlocked','1');}catch(e){}App.render();}
+ else{App.gateErr='الرقم السري غلط، جرب تاني';App.render();setTimeout(()=>{const i=document.getElementById('gatecode');if(i)i.focus();},50);}
+};
+App.lock=function(){App.unlocked=false;try{sessionStorage.removeItem('church-unlocked');}catch(e){}App.render();};
+// ===== العرض =====
+const LISTFNS={ikhwah:ikhwahListHtml,conf:confListHtml,fam:famListHtml,don:donListHtml,lit:deaListHtml};
+App.renderLists=function(){const el=document.getElementById('listarea');if(el)el.innerHTML=LISTFNS[App.tab]();};
+App.render=function(){
+ const root=document.getElementById('root');
+ if(!App.unlocked){
+  root.innerHTML='<div class="gate">'+HERO+'<h1>إدارة الكنيسة</h1><p class="muted">ادخل الرقم السري الخاص بيك عشان تفتح التطبيق.</p><input type="password" id="gatecode" autocomplete="off" placeholder="ادخل الرقم السري" aria-label="الرقم السري" onkeydown="if(event.key===\'Enter\')App.unlock()">'+(App.gateErr?'<p class="err">'+esc(App.gateErr)+'</p>':'')+'<button type="button" class="btn okb big" onclick="App.unlock()">فتح</button></div>';
+  return;
+ }
+ const father=App.db.settings.priestName;
+ let body;
+ if(App.form)body=formHtml();
+ else if(App.tab==='ikhwah')body=ikhwahHtml();
+ else if(App.tab==='conf')body=confHtml();
+ else if(App.tab==='fam')body=famHtml();
+ else if(App.tab==='don')body=donHtml();
+ else if(App.tab==='lit')body=litHtml();
+ else body=homeHtml();
+ root.innerHTML='<div class="wrap">'
+  +'<header class="top"><div><h1>إدارة الكنيسة</h1><p>'+esc(father?father:'إخوة الرب · المعترفين · الأسر · التبرعات · القداسات')+'</p></div><button type="button" class="lockbtn" onclick="App.lock()">قفل</button></header>'
+  +'<nav class="nav" aria-label="الأقسام">'+TABS.map(t=>'<button type="button" class="navbtn" '+(App.tab===t[0]?'aria-current="page"':'')+' onclick="App.go(\''+t[0]+'\')">'+icon(t[2])+'<span>'+t[1]+'</span></button>').join('')+'</nav>'
+  +'<main>'+body+'</main></div>';
+};
+document.addEventListener('DOMContentLoaded',function(){
+ try{if(sessionStorage.getItem('church-unlocked')==='1')App.unlocked=true;}catch(e){}
+ App.render();
+});
+</script>
+<script>
+if('serviceWorker' in navigator && location.protocol==='https:'){
+ navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+</script>
+</body>
+</html>
